@@ -21,7 +21,7 @@ function validateReview(b = {}) {
 async function recalcRating(productId) {
   const [agg] = await col('reviews')
     .aggregate([
-      { $match: { productId } },
+      { $match: { productId, removed: { $ne: true } } },
       { $group: { _id: '$productId', avg: { $avg: '$rating' }, count: { $sum: 1 } } },
     ])
     .toArray();
@@ -66,7 +66,7 @@ exports.create = asyncHandler(async (req, res) => {
 exports.update = asyncHandler(async (req, res) => {
   const { rating, comment } = validateReview(req.body);
   const review = await col('reviews').findOneAndUpdate(
-    { _id: oid(req.params.id), buyerId: req.user.id }, // own reviews only
+    { _id: oid(req.params.id), buyerId: req.user.id, removed: { $ne: true } }, // own reviews only
     { $set: { rating, comment, updatedAt: new Date() } },
     { returnDocument: 'after' }
   );
@@ -76,7 +76,7 @@ exports.update = asyncHandler(async (req, res) => {
 });
 
 exports.remove = asyncHandler(async (req, res) => {
-  const review = await col('reviews').findOneAndDelete({ _id: oid(req.params.id), buyerId: req.user.id });
+  const review = await col('reviews').findOneAndDelete({ _id: oid(req.params.id), buyerId: req.user.id, removed: { $ne: true } });
   if (!review) throw new ApiError(404, 'Review not found');
   await recalcRating(review.productId);
   res.json({ success: true, message: 'Review deleted' });
@@ -110,9 +110,9 @@ exports.forProduct = asyncHandler(async (req, res) => {
   const productId = String(req.params.productId);
   oid(productId, 'product id');
   const { page, limit, skip } = parsePage(req.query, 5);
-  const filter = { productId };
+  const filter = { productId, removed: { $ne: true } };
   const [data, total] = await Promise.all([
-    col('reviews').find(filter, { projection: { buyerId: 0 } }).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
+    col('reviews').find(filter, { projection: { buyerId: 0, removedBy: 0 } }).sort({ createdAt: -1 }).skip(skip).limit(limit).toArray(),
     col('reviews').countDocuments(filter),
   ]);
   res.json({ success: true, data, pagination: pageMeta(total, page, limit) });
@@ -121,7 +121,7 @@ exports.forProduct = asyncHandler(async (req, res) => {
 exports.latest = asyncHandler(async (req, res) => {
   const limit = Math.min(parseInt(req.query.limit, 10) || 6, 12);
   const data = await col('reviews')
-    .find({ rating: { $gte: 4 } }, { projection: { buyerId: 0 } })
+    .find({ rating: { $gte: 4 }, removed: { $ne: true } }, { projection: { buyerId: 0, removedBy: 0 } })
     .sort({ createdAt: -1 })
     .limit(limit)
     .toArray();

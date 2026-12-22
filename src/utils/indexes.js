@@ -22,6 +22,9 @@ async function createIndexes() {
   await col('reviews').createIndex({ productId: 1, createdAt: -1 });
   await col('reviews').createIndex({ buyerId: 1, productId: 1 }, { unique: true });
 
+  await col('reviews').createIndex({ sellerId: 1, createdAt: -1 });
+  await col('user').createIndex({ role: 1, status: 1 });
+
   await col('sellerApplications').createIndex({ userId: 1 }, { unique: true });
   await col('sellerApplications').createIndex({ status: 1 });
 }
