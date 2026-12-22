@@ -1,3 +1,4 @@
+require('dns').setServers(['8.8.8.8', '1.1.1.1']);
 const env = require('./config/env');
 const { connectDb } = require('./config/db');
 const { createIndexes } = require('./utils/indexes');
