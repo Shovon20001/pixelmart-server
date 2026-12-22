@@ -44,3 +44,11 @@ npm run dev
 - Reviews: `POST /api/reviews`, `PUT/DELETE /api/reviews/:id`, `GET /api/reviews/my`, `/product/:productId`, `/latest`, `/eligibility/:productId`
 - `POST /api/ai/recommend` calls OpenAI from the server; only real catalog products are returned
 - Prices are in BDT. Env: `SERVER_URL`, `SSLC_STORE_ID`, `SSLC_STORE_PASSWORD`, `SSLC_IS_LIVE`, `OPENAI_API_KEY`, `OPENAI_MODEL`
+
+## Dashboards, admin and profiles (Phase 3)
+
+- `GET /api/dashboard/buyer|seller|admin` (MongoDB aggregation)
+- `GET /api/seller/sales`, `GET /api/seller/reviews?productId=&rating=`
+- `GET /api/sellers/featured`, `GET /api/sellers/:id`
+- `GET /api/me/profile`, `PATCH /api/me` (name, image, phone, bio)
+- Admin: `GET /api/admin/users|orders|payments|reviews`, `PATCH /api/admin/users/:id/role|status`, `DELETE /api/admin/reviews/:id` (reason required)

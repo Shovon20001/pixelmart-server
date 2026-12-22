@@ -31,6 +31,12 @@ app.use('/api/payments', require('./modules/payments/payments.routes'));
 app.use('/api/reviews', require('./modules/reviews/reviews.routes'));
 app.use('/api/ai', require('./modules/ai/ai.routes'));
 
+app.use('/api/dashboard', require('./modules/dashboard/dashboard.routes'));
+const sellers = require('./modules/sellers/sellers.routes');
+app.use('/api/sellers', sellers.publicRouter);
+app.use('/api/seller', sellers.ownRouter);
+app.use('/api/admin', require('./modules/admin/admin.routes'));
+
 app.use(notFound);
 app.use(errorHandler);
 
